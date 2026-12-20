@@ -69,8 +69,8 @@ jobs:
         if: github.event.action != 'edited'
         working-directory: ui
         run: |
-          pnpm -s lab check --all --browser --json > check.json || status=$?
-          jq -r '[(.errors // [])[], ((.components // [])[] | (.errors + .warnings)[])] | if length == 0 then "All checks passed." else .[] | "- \(.code) \(.file // "")" end' check.json >> "$GITHUB_STEP_SUMMARY"
+          pnpm -s lab check --all --browser --json > "$RUNNER_TEMP/check.json" || status=$?
+          jq -r '[(.errors // [])[], ((.components // [])[] | (.errors + .warnings)[])] | if length == 0 then "All checks passed." else .[] | "- \(.code) \(.file // "")" end' "$RUNNER_TEMP/check.json" >> "$GITHUB_STEP_SUMMARY"
           exit ${status:-0}
       - if: github.event.action != 'edited'
         run: pnpm -s lab root
