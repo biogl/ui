@@ -1,0 +1,70 @@
+name: ship
+
+on:
+  push:
+    branches: [main]
+  # A change in lab (the gallery, the checks) does not touch ui: rebuild the site from the Actions tab.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# The same lab as pr.yml (see there).
+env:
+  LAB_REF: dev # to pin to a lab commit once lab is pushed
+
+concurrency:
+  group: ship
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          path: ui
+          fetch-depth: 0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          repository: biogl/lab
+          ref: ${{ env.LAB_REF }}
+          path: lab
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: lab/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: pnpm install --frozen-lockfile && pnpm build
+        working-directory: lab
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+        working-directory: ui
+      # The build never runs on a collection that fails the contract.
+      - run: pnpm -s typecheck && pnpm -s lab check --all && pnpm -s lab root
+        working-directory: ui
+      # Chromium takes each component's poster, its link preview (lab build does it).
+      - run: pnpm exec playwright install --with-deps chromium
+        working-directory: lab
+      - run: pnpm -s lab build
+        working-directory: ui
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: ui/out/site
+      # The frames (ui/out/embed) are not deployed yet: they need their own origin, see lab's ARCHITECTURE.md.
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

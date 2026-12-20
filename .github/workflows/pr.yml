@@ -1,0 +1,72 @@
+name: pr
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+# The lab that checks pull requests: the same ref as ship.yml, so the contract that approves a PR
+# is the one that ships it. Until lab is on npm it is checked out next to ui ("link:../lab").
+env:
+  LAB_REF: dev # to pin to a lab commit once lab is pushed
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      # Depth 2: the merge commit and its first parent, the base, to list what the PR changes.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          path: ui
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          repository: biogl/lab
+          ref: ${{ env.LAB_REF }}
+          path: lab
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: lab/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: pnpm install --frozen-lockfile && pnpm build
+        working-directory: lab
+      # One component per PR, named in the title. It runs before anything from the PR is installed,
+      # with lab's own copy. Title and login go through env, never into the script.
+      - name: lab scope
+        working-directory: ui
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          # Members of the org may also change .github and the dependencies.
+          TRUSTED: ${{ contains(fromJSON('["OWNER", "MEMBER"]'), github.event.pull_request.author_association) }}
+        run: node ../lab/bin/lab.js scope --base HEAD^1 --title "$TITLE" --author "$AUTHOR" --trusted "$TRUSTED"
+      # An edit of the title or the body only needs the scope check above.
+      - if: github.event.action != 'edited'
+        run: pnpm install --frozen-lockfile --ignore-scripts
+        working-directory: ui
+      # Components are TypeScript: they must type check before the contract runs.
+      - if: github.event.action != 'edited'
+        run: pnpm -s typecheck
+        working-directory: ui
+      # The browsers of the browser checks: Chromium for the desktop, WebKit for the phone.
+      - if: github.event.action != 'edited'
+        run: pnpm exec playwright install --with-deps chromium webkit
+        working-directory: lab
+      # The summary lists the codes and the files, never text from the PR.
+      - name: lab check
+        if: github.event.action != 'edited'
+        working-directory: ui
+        run: |
+          pnpm -s lab check --all --browser --json > check.json || status=$?
+          jq -r '[(.errors // [])[], ((.components // [])[] | (.errors + .warnings)[])] | if length == 0 then "All checks passed." else .[] | "- \(.code) \(.file // "")" end' check.json >> "$GITHUB_STEP_SUMMARY"
+          exit ${status:-0}
+      - if: github.event.action != 'edited'
+        run: pnpm -s lab root
+        working-directory: ui
