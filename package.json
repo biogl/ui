@@ -1,0 +1,20 @@
+{
+  "name": "biogl-ui",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "pnpm@10.14.0",
+  "scripts": {
+    "preinstall": "node -e \"if(!String(process.env.npm_config_user_agent).startsWith('pnpm/')){console.error('Use pnpm: corepack enable pnpm');process.exit(1)}\"",
+    "lab": "lab",
+    "typecheck": "lab types"
+  },
+  "devDependencies": {
+    "@biogl/lab": "link:../lab",
+    "@types/react": "19.3.3",
+    "typescript": "7.0.2"
+  }
+}
