@@ -44,9 +44,14 @@ jobs:
         env:
           TITLE: ${{ github.event.pull_request.title }}
           AUTHOR: ${{ github.event.pull_request.user.login }}
-          # Members of the org may also change the files outside the categories.
-          TRUSTED: ${{ contains(fromJSON('["OWNER", "MEMBER"]'), github.event.pull_request.author_association) }}
-        run: node ../lab/bin/lab.js scope --base HEAD^1 --title "$TITLE" --author "$AUTHOR" --trusted "$TRUSTED"
+          GH_TOKEN: ${{ github.token }}
+        # Who can write to the repo may also change the files outside the categories. The permission is
+        # asked to the API: the event does not show a member whose membership is private.
+        run: |
+          permission=$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$AUTHOR/permission" --jq .permission) || permission=none
+          trusted=false
+          if [ "$permission" = admin ] || [ "$permission" = write ]; then trusted=true; fi
+          node ../lab/bin/lab.js scope --base HEAD^1 --title "$TITLE" --author "$AUTHOR" --trusted "$trusted"
       # An edit of the title or the body only needs the scope check above.
       - if: github.event.action != 'edited'
         run: pnpm install --frozen-lockfile --ignore-scripts
