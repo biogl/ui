@@ -10,7 +10,7 @@ permissions:
 # The lab that checks pull requests: the same ref as ship.yml, so the contract that approves a PR
 # is the one that ships it. Until lab is on npm it is checked out next to ui ("link:../lab").
 env:
-  LAB_REF: dev # to pin to a lab commit once lab is pushed
+  LAB_REF: v0.1.0 # a release of lab
 
 jobs:
   check:
@@ -44,7 +44,7 @@ jobs:
         env:
           TITLE: ${{ github.event.pull_request.title }}
           AUTHOR: ${{ github.event.pull_request.user.login }}
-          # Members of the org may also change .github and the dependencies.
+          # Members of the org may also change the files outside the categories.
           TRUSTED: ${{ contains(fromJSON('["OWNER", "MEMBER"]'), github.event.pull_request.author_association) }}
         run: node ../lab/bin/lab.js scope --base HEAD^1 --title "$TITLE" --author "$AUTHOR" --trusted "$TRUSTED"
       # An edit of the title or the body only needs the scope check above.
