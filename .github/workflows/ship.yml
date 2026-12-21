@@ -11,7 +11,7 @@ permissions:
 
 # The same lab as pr.yml (see there).
 env:
-  LAB_REF: v0.2.0 # a release of lab
+  LAB_REF: v0.2.1 # a release of lab
 
 concurrency:
   group: ship
@@ -49,12 +49,12 @@ jobs:
       # Chromium takes each component's poster, its link preview (lab build does it).
       - run: pnpm exec playwright install --with-deps chromium
         working-directory: lab
-      - run: pnpm -s lab build
+      # The frames go with the site, under embed/: they run only in the gallery's sandboxed iframe.
+      - run: pnpm -s lab build && cp -R out/embed out/site/embed
         working-directory: ui
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: ui/out/site
-      # The frames (ui/out/embed) are not deployed yet: they need their own origin, see lab's ARCHITECTURE.md.
 
   deploy:
     needs: build
