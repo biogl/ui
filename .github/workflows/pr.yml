@@ -10,7 +10,7 @@ permissions:
 # The lab that checks pull requests: the same ref as ship.yml, so the contract that approves a PR
 # is the one that ships it. Until lab is on npm it is checked out next to ui ("link:../lab").
 env:
-  LAB_REF: v0.2.1 # a release of lab
+  LAB_REF: v0.2.2 # a release of lab
 
 jobs:
   check:
