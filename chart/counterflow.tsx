@@ -369,6 +369,8 @@ export default function Counterflow({
               format(values.blood) +
               " kPa"
             }
+            // Safari leaves a clicked range unfocused, and the arrow keys with it.
+            onPointerUp={(e) => e.currentTarget.focus({ preventScroll: true })}
             onChange={(e) => {
               const next = Math.round(Number(e.currentTarget.value) * 10) / 10;
               setPosition(next);
