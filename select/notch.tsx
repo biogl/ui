@@ -172,6 +172,8 @@ export default function Notch({
   const active = new Set<string>();
   const [hover, setHover] = useState(-1);
   const [cursor, setCursor] = useState(0);
+  // The focus ring is for the keyboard: a click moves the focus without showing it.
+  const [clicked, setClicked] = useState(false);
   const stroke = useRef<{
     pointer: number;
     remove: boolean;
@@ -210,6 +212,13 @@ export default function Notch({
     });
     return index;
   }
+  // A click moves the focus too, so the arrow keys carry on from that cell.
+  function moveTo(field: SVGSVGElement, i: number) {
+    setCursor(i);
+    field
+      .querySelectorAll<SVGGElement>('[role="checkbox"]')
+      [i]?.focus({ preventScroll: true });
+  }
   function paint(e: React.PointerEvent<SVGSVGElement>, start = false) {
     const el = e.currentTarget,
       box = el.getBoundingClientRect();
@@ -227,7 +236,8 @@ export default function Notch({
       if (i < 0) return;
       e.preventDefault();
       el.setPointerCapture(e.pointerId);
-      setCursor(i);
+      moveTo(el, i);
+      setClicked(true);
       stroke.current = {
         pointer: e.pointerId,
         remove: active.has(cells[i].id),
@@ -287,10 +297,7 @@ export default function Notch({
     e.preventDefault();
     if (next !== i) {
       setHover(next);
-      setCursor(next);
-      e.currentTarget.ownerSVGElement
-        ?.querySelectorAll<SVGGElement>('[role="checkbox"]')
-        [next]?.focus();
+      moveTo(e.currentTarget.ownerSVGElement!, next);
     }
   }
   return (
@@ -306,7 +313,7 @@ export default function Notch({
 .ntc-ink{transform:scale(0);transition:transform var(--time) cubic-bezier(.27,.75,.22,1)}
 .ntc-on .ntc-ink{transform:scale(1)}
 .ntc-field g[role]{outline:none}
-.ntc-field g[role]:focus-visible .ntc-ring{stroke:currentColor;stroke-width:4}
+.ntc-field:not(.ntc-clicked) g[role]:focus-visible .ntc-ring{stroke:currentColor;stroke-width:4}
 .ntc-off{cursor:not-allowed}
 @media(hover:hover){.ntc-free:hover .ntc-cell{fill:light-dark(#cacac8,#505050)}}
 .ntc-bottom button:hover{opacity:1}
@@ -329,10 +336,12 @@ export default function Notch({
         }
       >
         <svg
-          className="ntc-field"
+          className={"ntc-field" + (clicked ? " ntc-clicked" : "")}
           viewBox="0 0 300 184"
           role="group"
           aria-label="Select non-touching cells"
+          onKeyDown={() => setClicked(false)}
+          onBlur={() => setClicked(false)}
           onPointerDown={(e) => paint(e, true)}
           onPointerMove={(e) => {
             if (e.isPrimary) paint(e);
