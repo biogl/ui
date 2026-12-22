@@ -11,7 +11,7 @@ permissions:
 
 # The same lab as pr.yml (see there).
 env:
-  LAB_REF: v0.2.4 # a release of lab
+  LAB_REF: v0.3.0 # a release of lab
 
 concurrency:
   group: ship

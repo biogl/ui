@@ -14,10 +14,12 @@ cd ui && pnpm i
 Then:
 
 ```sh
-pnpm lab new cell/heart-cell   # writes cell/heart-cell.tsx
+pnpm lab new button/heart-cell # writes button/heart-cell.tsx
 pnpm lab dev                   # shows it in the gallery
 pnpm lab check --browser       # runs the checks CI runs
 ```
+
+The folder is what the component is, one of: background, hero, card, button, toggle, slider, input, select, tabs, menu, modal, tooltip, toast, loader, progress, skeleton, badge, avatar, chart, counter, timeline, text, icon, illustration, scene, cursor, scroll, transition. What it is about goes in its tags.
 
 A component is one file. Replace what is in quotes:
 
@@ -25,10 +27,6 @@ A component is one file. Replace what is in quotes:
 export const meta = {
   title: "Name shown in the gallery",
   gesture: "idle", // how you play with it: drag, press, hover, type, scroll or idle
-  // what it is, one of: background, hero, card, button, toggle, slider, input, select, tabs, menu,
-  // modal, tooltip, toast, loader, progress, skeleton, badge, avatar, chart, counter, timeline,
-  // text, icon, illustration, scene, cursor, scroll, transition
-  type: "background",
   // what it is about, 1 to 5 free words, lowercase, hyphen between words: "cell", "dna", "cell-division"
   tags: ["your-subject"],
   caption: "One sentence that says what the component shows.",
@@ -54,6 +52,6 @@ export default function YourComponent() {
 
 React only: no CSS file, no network. `pnpm lab check` says what is missing.
 
-Title the pull request `Add cell/heart-cell`, or `Fix cell/heart-cell: what changed`.
+Title the pull request `Add button/heart-cell`, or `Fix button/heart-cell: what changed`.
 
 Every component is reviewed by eye before it is merged. By opening a pull request, you agree that your code is published under the MIT license.

@@ -32,7 +32,6 @@ export const demo = [
 ];
 export const meta = {
   title: "Splice",
-  type: "slider",
   gesture: "drag",
   ground: "dark",
   duration: 7400,

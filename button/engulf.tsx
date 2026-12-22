@@ -2,7 +2,6 @@ import { useLayoutEffect, useRef, useState } from "react";
 
 export const meta = {
   title: "Engulf",
-  type: "button",
   gesture: "drag",
   keys: {
     Enter: "toggle",

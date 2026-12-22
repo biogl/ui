@@ -24,7 +24,6 @@ export const demo = [
 ];
 export const meta = {
   title: "Crossover",
-  type: "slider",
   gesture: "drag",
   tags: ["meiosis", "recombination", "chromatids"],
   author: {
