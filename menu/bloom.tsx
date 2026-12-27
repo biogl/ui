@@ -181,7 +181,7 @@ export default function Bloom({
   const stems = bouquet(count);
   const [open, setOpen] = useState(false);
   const [hot, setHot] = useState(-1);
-  const [done, setDone] = useState("");
+  const [done, setDone] = useState<{ word: string; copied: boolean }>();
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
@@ -207,7 +207,7 @@ export default function Bloom({
   // The word of a copy stays a moment, then the button says what it does again.
   useEffect(() => {
     if (!done) return;
-    const over = setTimeout(() => setDone(""), 1350);
+    const over = setTimeout(() => setDone(undefined), 1350);
     return () => clearTimeout(over);
   }, [done]);
 
@@ -219,7 +219,7 @@ export default function Bloom({
   }
 
   function show() {
-    setDone("");
+    setDone(undefined);
     setHot(-1);
     setOpen(true);
   }
@@ -239,7 +239,7 @@ export default function Bloom({
     close(true);
     if (copied) item.onSelect?.();
     if (item.copy === undefined) return;
-    setDone(copied ? `${item.label} copied` : "Copy failed");
+    setDone({ word: copied ? `${item.label} copied` : "Copy failed", copied });
   }
 
   useEffect(() => {
@@ -291,7 +291,7 @@ export default function Bloom({
   }
 
   const picked = open ? items[hot] : undefined;
-  const word = done || picked?.label || (open ? "Close" : label);
+  const word = done?.word || picked?.label || (open ? "Close" : label);
 
   // The button is as wide as its word.
   const face = useRef<HTMLSpanElement>(null);
@@ -456,7 +456,11 @@ export default function Bloom({
             className="blm-word"
           >
             {done ? (
-              <Check />
+              done.copied ? (
+                <Check />
+              ) : (
+                <Cross />
+              )
             ) : picked ? (
               picked.copy !== undefined && <Copy />
             ) : (
@@ -466,7 +470,7 @@ export default function Bloom({
           </span>
         </button>
         <span className="blm-status" role="status">
-          {done}
+          {done?.word}
         </span>
 
         <div id={id} role="group" aria-label={label} aria-hidden={!open}>
@@ -746,6 +750,11 @@ const Plus = () => (
 const Check = () => (
   <Glyph size={16} width={1.8}>
     <path stroke="var(--leaf)" d="m2 8 4 4 8-8" />
+  </Glyph>
+);
+const Cross = () => (
+  <Glyph size={16} width={1.8}>
+    <path d="m3.5 3.5 9 9m0-9-9 9" />
   </Glyph>
 );
 const Copy = () => (
