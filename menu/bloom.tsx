@@ -39,15 +39,16 @@ export const params = {
   bend: { value: 1, min: 0, max: 1.5, step: 0.1 },
 };
 
+export const scene = { width: 458, height: 340 };
 export const demo = [
   ["move", 0.5, 0.65],
   ["down"],
   ["wait", 560],
-  ["move", 0.423, 0.52, 380],
+  ["move", 0.253, 0.39, 380],
   ["wait", 460],
-  ["move", 0.5, 0.405, 420],
+  ["move", 0.5, 0.163, 420],
   ["wait", 420],
-  ["move", 0.577, 0.514, 400],
+  ["move", 0.747, 0.38, 400],
   ["wait", 520],
   ["up"],
   ["wait", 900],
