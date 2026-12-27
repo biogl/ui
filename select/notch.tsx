@@ -179,6 +179,7 @@ export default function Notch({
     remove: boolean;
     last: Point;
     ids: Set<string>;
+    waiting: boolean;
   } | null>(null);
   function toggle(ids: Set<string>, i: number, remove: boolean) {
     const id = cells[i].id;
@@ -243,10 +244,17 @@ export default function Notch({
         remove: active.has(cells[i].id),
         last: pos,
         ids: new Set(active),
+        // A finger may be about to scroll the page: it paints once it lifts or goes sideways.
+        waiting: e.pointerType === "touch",
       };
     }
     const drag = stroke.current;
     if (!drag || drag.pointer !== e.pointerId) return;
+    if (drag.waiting && e.type !== "pointerup") {
+      const x = Math.abs(pos.x - drag.last.x);
+      if (x < 8 || x < Math.abs(pos.y - drag.last.y)) return;
+    }
+    drag.waiting = false;
     const steps = Math.max(1, Math.ceil(distance(pos, drag.last) / 4));
     let changed = false;
     for (let k = 1; k <= steps; k++) {
@@ -305,7 +313,7 @@ export default function Notch({
       <style>{`
 .ntc-root{display:grid;place-items:center;width:100%;height:100%}
 .ntc-tool{width:min(300px,94%);font:500 14px/20px Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-0.025em;-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none}
-.ntc-field{width:100%;display:block;touch-action:none;cursor:crosshair;overflow:visible;--body:light-dark(#d4d4d2,#363636);--quiet:light-dark(#e5e5e3,#222);--core:light-dark(#828280,#797979)}
+.ntc-field{width:100%;display:block;touch-action:pan-y;cursor:crosshair;overflow:visible;--body:light-dark(#d4d4d2,#363636);--quiet:light-dark(#e5e5e3,#222);--core:light-dark(#828280,#797979)}
 .ntc-cell{fill:var(--body);transition:fill var(--time)}
 .ntc-ring{fill:none;pointer-events:none}
 .ntc-off .ntc-cell{fill:var(--quiet)}

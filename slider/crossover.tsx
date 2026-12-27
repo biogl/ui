@@ -55,7 +55,7 @@ export const params = {
 const css = `
 .cx-host{width:100%;height:100%;display:grid;place-items:center;container-type:size}
 .cx-control{width:min(336px,90cqw,129cqh);color:light-dark(#212125,#eeeef0);font:400 13px/16px Inter,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none}
-.cx-site{position:relative;cursor:ew-resize;touch-action:none;outline-offset:6px;border-radius:6px}
+.cx-site{position:relative;cursor:ew-resize;touch-action:pan-y;outline-offset:6px;border-radius:6px}
 .cx-site canvas{display:block;position:relative;width:100%;height:auto}
 .cx-guide{position:absolute;top:30px;bottom:6px;width:1px;background:color-mix(in srgb,currentColor 42%,transparent);pointer-events:none}
 .cx-guide::before{content:"";position:absolute;top:-2px;left:-4px;width:9px;height:10px;background:currentColor;clip-path:polygon(0 0,100% 0,100% 55%,50% 100%,0 55%);transform-origin:50% 100%;will-change:scale;transition:scale 160ms ease}
@@ -234,6 +234,7 @@ export default function Crossover({
     firstX: number;
     hold: boolean;
     contact: boolean;
+    waiting: boolean;
   } | null>(null);
   const position = useRef(site);
   // Where the drawing is (pos, in Mb, between whole sites while it glides) and where it heads (aim).
@@ -351,14 +352,21 @@ export default function Crossover({
     function move(e: PointerEvent) {
       const g = hand.current;
       if (g?.id !== e.pointerId) return;
-      if (g.hold && Math.abs(e.clientX - g.firstX) < 4) return;
-      g.hold = false;
+      if (Math.abs(e.clientX - g.firstX) < (g.waiting ? 8 : g.hold ? 4 : 0))
+        return;
+      g.hold = g.waiting = false;
       const x = coordinate(e.clientX) - g.offset;
       change(x, Math.max(1, Math.min(19, x)));
     }
     function finish(e?: PointerEvent) {
       if (!hand.current || (e && hand.current.id !== e.pointerId)) return;
       const keep = hand.current.contact && e?.type === "pointerup";
+      if (keep && hand.current.waiting) {
+        // A tap: move to the site under the finger, or read the row it is on.
+        const box = ref.current!.getBoundingClientRect();
+        if (state.current.open && e.clientY >= box.y) inspect(e.clientY);
+        else change(coordinate(e.clientX));
+      }
       hand.current = null;
       motion.current.aim = position.current;
       wake();
@@ -406,10 +414,12 @@ export default function Crossover({
               firstX: e.clientX,
               hold: onRow,
               contact: e.pointerType !== "mouse",
+              // A finger may be about to scroll the page: it acts once it lifts or goes sideways.
+              waiting: e.pointerType === "touch",
             };
 
-            if (opened) inspect(e.clientY);
-            if (!onRow)
+            if (opened && !hand.current.waiting) inspect(e.clientY);
+            if (!onRow && !hand.current.waiting)
               change(x - offset, Math.max(1, Math.min(19, x - offset)));
             try {
               e.currentTarget.setPointerCapture(e.pointerId);

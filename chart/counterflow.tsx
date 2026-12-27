@@ -213,6 +213,7 @@ export default function Counterflow({
   onChange,
 }: Props) {
   const [position, setPosition] = useState(() => clamp(defaultPosition));
+  const before = useRef(position);
   const [parallel, setParallel] = useState(false);
   const a = Math.max(0.6, Math.min(2.4, transfer));
   const [mix, setMix] = useState(0);
@@ -262,7 +263,7 @@ export default function Counterflow({
 .cfl-values>div{min-width:88px;white-space:nowrap}
 .cfl-values>div:last-of-type{justify-self:end}
 .cfl-probe{position:relative;margin-top:6px}
-.cfl-range{position:absolute;inset:0;width:100%;height:100%;padding:0;margin:0;appearance:none;background:transparent;cursor:ew-resize;touch-action:none;border-radius:8px}
+.cfl-range{position:absolute;inset:0;width:100%;height:100%;padding:0;margin:0;appearance:none;background:transparent;cursor:ew-resize;touch-action:pan-y;border-radius:8px}
 .cfl-range::-webkit-slider-thumb{appearance:none;width:4.676259%;height:100%;background:transparent}
 .cfl-range::-moz-range-thumb{width:4.676259%;height:100%;background:transparent;border:none}
 .cfl-wave{animation:cfl-pass var(--pulse) linear infinite}
@@ -275,7 +276,7 @@ export default function Counterflow({
 .cfl-unit{color:var(--dim);font-size:13px;margin-left:4px;font-weight:400;}
 .cfl-key{display:flex;align-items:center;gap:6px;color:var(--dim);font-size:13px;font-weight:400;}
 .cfl-key i{display:block;width:8px;height:8px;border-radius:3px}
-.cfl-plot{display:block;width:100%;cursor:ew-resize;touch-action:none;overflow:visible}
+.cfl-plot{display:block;width:100%;cursor:ew-resize;touch-action:pan-y;overflow:visible}
 .cfl-tool :focus-visible{outline:2px solid currentColor;outline-offset:3px}
 `}</style>
       <div
@@ -369,6 +370,12 @@ export default function Counterflow({
               format(values.blood) +
               " kPa"
             }
+            onPointerDown={() => (before.current = position)}
+            // The page took the finger to scroll: the probe goes back where it was.
+            onPointerCancel={() => {
+              setPosition(before.current);
+              onChange?.(before.current, parallel);
+            }}
             // Safari leaves a clicked range unfocused, and the arrow keys with it.
             onPointerUp={(e) => e.currentTarget.focus({ preventScroll: true })}
             onChange={(e) => {
