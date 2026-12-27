@@ -94,60 +94,120 @@ const colors = {
     [242, 126, 180],
   ],
 };
-// Render at three device pixels per CSS pixel, including the moving outline.
-const W = 1008,
-  H = 450,
-  scale = W / 672;
 const limit = (n: number) => Math.min(1, Math.max(0, n));
 const wave = Math.sin;
 
-// A synthetic stain shared at matching coordinates, not measured bands.
-function prepare(stain: Stain) {
+/** Texels per CSS pixel: two at least, then what the screen shows. */
+function resolution() {
+  const density = window.devicePixelRatio || 1;
+  return density <= 2 ? 2 : density <= 3 ? 3 : 6;
+}
+
+// The stain along a chromatid, tabulated once: thirty-two samples per unit.
+const BANDS = Float32Array.from({ length: 700 * 32 }, (_, i) => {
+  const t = i / 32 - 10;
+  return (
+    wave(t * 0.09) +
+    0.75 * wave(t * 0.242) +
+    0.55 * wave(t * 0.62) +
+    0.38 * wave(t * 1.1)
+  );
+});
+// The stain is computed at six samples per CSS pixel, then averaged to the density of the screen.
+const FINE = 6;
+const LINES = 27 * FINE;
+// What the two waves across a chromatid need of each line.
+const ACROSS = Array.from({ length: LINES }, (_, j) => {
+  const y = (j - LINES / 2 + 0.5) / 3;
+  return {
+    y,
+    sin1: wave(y * 0.13),
+    cos1: Math.cos(y * 0.13),
+    sin2: wave(y * 0.32),
+    cos2: Math.cos(y * 0.32),
+  };
+});
+
+function prepare(stain: Stain, density: number) {
+  const step = FINE / density,
+    area = step * step,
+    width = 336 * density,
+    stride = 27 * density;
   let seed = 42;
-  const random = () =>
-    (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
   return Array.from({ length: 4 }, (_, layer) => {
-    const rgb = colors[stain][layer % 2];
-    const pixels = new Uint32Array(W * 80);
-    const radius = new Float32Array(W);
-    for (let col = 0; col < W; col++) {
-      const x = col / scale;
+    const [red, green, blue] = colors[stain][layer % 2];
+    // Rounded and capped by the array itself.
+    const texel = new Uint8ClampedArray(4);
+    const pixels = new Uint32Array(width * stride);
+    const column = new Uint16Array(stride * 3);
+    const radius = new Float32Array(width);
+    for (let col = 0; col < 336 * FINE; col++) {
+      const x = (col + 0.5) / 3;
+      const out = Math.floor(col / step);
+      if (col % step === 0) column.fill(0);
       const axis = x + 2 * wave(x * 0.063) + wave(x * 0.125);
       const band =
         wave(axis * 0.09) +
         0.72 * wave(axis * 0.242) +
         0.45 * wave(axis * 0.62);
-      radius[col] =
-        scale *
+      const r =
+        3 *
         (18 +
           1.35 * wave(x * 0.15 + layer) +
           1.85 * wave(x * 0.083 + layer * 0.6) +
           0.65 * band +
           0.17 * wave(x * 0.93 + layer));
-      for (let j = -40; j < 40; j++) {
-        const y = j / scale;
-        const edge = Math.min(1, Math.abs(j) / radius[col]);
+      radius[out] += r / area;
+      const sin1 = 2 * wave(x * 0.042 + layer),
+        cos1 = 2 * Math.cos(x * 0.042 + layer),
+        sin2 = 0.6 * wave(x * 0.156),
+        cos2 = 0.6 * Math.cos(x * 0.156);
+      for (let j = 0; j < LINES; j++) {
+        const line = ACROSS[j];
+        const edge = Math.min(1, (3 * Math.abs(line.y)) / r);
         const t =
           axis +
-          2 * wave(y * 0.13 + x * 0.042 + layer) +
-          0.6 * wave(y * 0.32 + x * 0.156);
-        const bands =
-          wave(t * 0.09) +
-          0.75 * wave(t * 0.242) +
-          0.55 * wave(t * 0.62) +
-          0.38 * wave(t * 1.1);
-        const grain = (random() - 0.5) * (0.19 - 0.12 * edge);
+          line.sin1 * cos1 +
+          line.cos1 * sin1 +
+          line.sin2 * cos2 +
+          line.cos2 * sin2;
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        const grain = (seed / 4294967296 - 0.5) * (0.19 - 0.12 * edge);
         const light =
-          0.98 + 0.087 * bands + grain - 0.26 * edge ** 3 - (0.055 * y) / 18;
+          0.98 +
+          0.087 * BANDS[((t + 10) * 32 + 0.5) | 0] +
+          grain -
+          0.26 * edge * edge * edge -
+          (0.055 * line.y) / 18;
         const hot = Math.max(0, light - 0.98) * 255;
-        const channel = (v: number) =>
-          Math.min(255, Math.round(v * light + hot));
-        pixels[(j + 40) * W + col] =
-          channel(rgb[0]) | (channel(rgb[1]) << 8) | (channel(rgb[2]) << 16);
+        texel[0] = red * light + hot;
+        texel[1] = green * light + hot;
+        texel[2] = blue * light + hot;
+        const k = Math.floor(j / step) * 3;
+        column[k] += texel[0];
+        column[k + 1] += texel[1];
+        column[k + 2] += texel[2];
+      }
+      if ((col + 1) % step) continue;
+      for (let i = 0; i < stride; i++) {
+        const k = i * 3;
+        pixels[out * stride + i] =
+          Math.round(column[k] / area) |
+          (Math.round(column[k + 1] / area) << 8) |
+          (Math.round(column[k + 2] / area) << 16);
       }
     }
     return { pixels, radius };
   });
+}
+// Interpolate adjacent samples instead of snapping each column to a pixel.
+function blend(a: number, b: number, t: number) {
+  const w = Math.round(256 * t),
+    k = 256 - w;
+  return (
+    ((((a & 0xff00ff) * k + (b & 0xff00ff) * w) >>> 8) & 0xff00ff) |
+    ((((a & 0xff00) * k + (b & 0xff00) * w) >>> 8) & 0xff00)
+  );
 }
 function paint(
   image: ImageData,
@@ -159,7 +219,10 @@ function paint(
 ) {
   const data = new Uint32Array(image.data.buffer);
   data.fill(0);
-  const cx = Math.round((site * W) / 20);
+  const W = image.width,
+    scale = W / 672,
+    stride = 27 * (W / 336);
+  const cx = (site * W) / 20;
   for (let x = 0; x < W; x++) {
     const d = (x + 0.5 - cx) / scale,
       turn = Math.tanh(
@@ -190,16 +253,49 @@ function paint(
           : 1);
       const center = mid * scale,
         radius = source.radius[x] * factor;
-      const last = Math.ceil(center + radius);
-      for (let y = Math.floor(center - radius); y < last; y++) {
+      const last = Math.ceil(center + radius + 1);
+      for (let y = Math.floor(center - radius - 1); y < last; y++) {
         const delta = y + 0.5 - center;
-        const coverage = limit(radius + 0.5 - Math.abs(delta));
-        const col = source.pixels[(40 + Math.round(delta / factor)) * W + x];
-        data[y * W + x] = col | (Math.round(255 * coverage * intensity) << 24);
+        const coverage = limit(
+          0.5 + (radius - Math.abs(delta)) / Math.max(1, scale),
+        );
+        if (!coverage) continue;
+        const v = stride / 2 - 0.5 + delta / factor;
+        const j = v | 0;
+        const index = x * stride + j;
+        const col = blend(
+          source.pixels[index],
+          source.pixels[index + 1],
+          v - j,
+        );
+        const k = y * W + x;
+        const back = data[k];
+        const alpha = coverage * intensity;
+        if (back && coverage < 1) {
+          const opacity = alpha + ((back >>> 24) / 255) * (1 - alpha);
+          data[k] =
+            blend(back, col, alpha / opacity) |
+            (Math.round(255 * opacity) << 24);
+        } else data[k] = col | (Math.round(255 * alpha) << 24);
       }
     }
   }
 }
+
+/** 0 on the server, where there is no screen to read and nothing to draw. */
+function useDensity() {
+  const [density, setDensity] = useState(0);
+  useLayoutEffect(() => {
+    function refresh() {
+      setDensity(resolution());
+    }
+    refresh();
+    window.addEventListener("resize", refresh);
+    return () => window.removeEventListener("resize", refresh);
+  }, []);
+  return density;
+}
+
 type View = "exchange" | "products";
 type Props = {
   breakpointMb?: number;
@@ -227,7 +323,11 @@ export default function Crossover({
   const [opened, setOpen] = useState(view === "products");
   const [row, setRow] = useState<number | null>(null);
 
-  const layers = useMemo(() => prepare(stain), [stain]);
+  const density = useDensity();
+  const layers = useMemo(
+    () => (density ? prepare(stain, density) : null),
+    [stain, density],
+  );
   const hand = useRef<{
     id: number;
     offset: number;
@@ -274,9 +374,12 @@ export default function Crossover({
     const ctx = ref.current?.getContext("2d");
     const m = motion.current,
       { layers, open, focus, speed } = state.current;
-    if (!ctx) return;
+    if (!ctx || !layers) return;
+    const { width, height } = ctx.canvas;
     const image =
-      output.current ?? (output.current = ctx.createImageData(W, H));
+      output.current?.width === width
+        ? output.current
+        : (output.current = ctx.createImageData(width, height));
     const dt = m.last ? Math.min(64, now - m.last) : 0;
     const rate = Number.isFinite(speed) ? Math.max(0.5, Math.min(2, speed)) : 1;
     const ease = (from: number, to: number, ms: number) => {
@@ -508,7 +611,12 @@ export default function Crossover({
             ))}
           </svg>
           <div ref={guide} className="cx-guide" aria-hidden="true" />
-          <canvas ref={ref} width={W} height={H} aria-hidden="true" />
+          <canvas
+            ref={ref}
+            width={336 * (density || 2)}
+            height={150 * (density || 2)}
+            aria-hidden="true"
+          />
         </div>
         <div className="cx-foot" role="group" aria-label="Chromatid view">
           {["Exchange", "Products"].map((label, i) => (
