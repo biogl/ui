@@ -56,7 +56,7 @@ const css = `
  --site:oklch(from var(--intron) clamp(0,(0.61 - l) * 1000,1) 0 0);
  color:var(--ink);font-family:"Inter biogl",Inter,"Helvetica Neue",Arial,sans-serif;
  -webkit-font-smoothing:antialiased;font-size:16px;letter-spacing:-0.025em;
- width:min(320px,92cqw,136cqh);container-type:inline-size;touch-action:none;user-select:none;-webkit-user-select:none;
+ width:min(320px,92cqw,136cqh);container-type:inline-size;touch-action:pan-y;user-select:none;-webkit-user-select:none;
  cursor:grab;-webkit-tap-highlight-color:transparent;border-radius:12px;
 }
 .spl-view:active{cursor:grabbing}
@@ -461,10 +461,15 @@ function Timeline({
           if (!g || e.pointerId !== g.id) return;
           const dx = (e.clientX - g.x) / g.scale,
             dy = (g.y - e.clientY) / g.scale;
+          const touch = e.pointerType === "touch";
           if (!g.moved && Math.hypot(dx, dy) < 3) return;
+          // A finger that goes up or down is scrolling the page.
+          if (!g.moved && touch && Math.abs(dx) < Math.max(8, Math.abs(dy))) return;
           g.moved = true;
+          // So under a finger, a pull to the right folds the RNA too.
+          const pull = touch ? dx + dy : dy;
           update(
-            remap(remap(g.origin, progress, travel) + dy, travel, progress),
+            remap(remap(g.origin, progress, travel) + pull, travel, progress),
             16 * Math.tanh(dx / 16),
           );
         }}

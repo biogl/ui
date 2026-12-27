@@ -422,6 +422,7 @@ export default function Engulf({
 
     let dark = false;
     const label = node.nextElementSibling as HTMLElement;
+    const grip = label.nextElementSibling as HTMLElement;
 
     render.current = (p) => {
       progress.current = p;
@@ -433,6 +434,7 @@ export default function Engulf({
         dark,
       );
       label.style.transform = "translate3d(0," + (center - 62) * 0.91 + "px,0)";
+      grip.style.transform = "translate3d(0," + center + "px,0)";
       const twoPass = node.width < half.width;
       if (twoPass) downsample.drawImage(buffer, 0, 0, half.width, half.height);
       output.drawImage(twoPass ? half : buffer, 0, 0, node.width, node.height);
@@ -556,11 +558,12 @@ export default function Engulf({
     <div className="eng-root">
       <style>{`
  .eng-root{display:grid;place-items:center;width:100%;height:100%}
- .eng-action{position:relative;display:grid;justify-items:center;align-content:start;width:min(268px,100%);height:186px;border:0;padding:0;background:none;color:inherit;font:500 14px/20px Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-0.03em;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
+ .eng-action{position:relative;display:grid;justify-items:center;align-content:start;width:min(268px,100%);height:186px;border:0;padding:0;background:none;color:inherit;font:500 14px/20px Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-0.03em;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
  .eng-action:active{cursor:grabbing}
  .eng-action[data-pointer]:focus{outline:none}
  .eng-action:focus-visible:not([data-pointer]){outline:2px solid currentColor;outline-offset:4px;border-radius:12px}
  .eng-action canvas{display:block;width:100%;height:auto;aspect-ratio:268/160;color:light-dark(black,white)}
+ .eng-grip{position:absolute;top:-32px;width:64px;height:64px;border-radius:50%;touch-action:none}
  .eng-action span{position:absolute;top:117px;color:light-dark(#565656,#bcbcbc);white-space:nowrap}
  `}</style>
       <button
@@ -630,6 +633,8 @@ export default function Engulf({
       >
         <canvas ref={canvas} width={width} height={height} aria-hidden="true" />
         <span>{saved ? "Saved" : "Pull down to save"}</span>
+        {/* Only the cargo keeps a finger that pulls: around it, the page scrolls. */}
+        <i className="eng-grip" />
       </button>
     </div>
   );
