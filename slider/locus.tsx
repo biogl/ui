@@ -674,12 +674,12 @@ export default function Locus({
  .loc-root{width:100%;height:100%;display:grid;place-items:center;container-type:size;font-family:Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
  .loc-panel{--muted:color-mix(in srgb,currentColor 63%,transparent);width:min(312px,92cqw);color:light-dark(#17181a,#fff);font-size:14px;line-height:18px;letter-spacing:-0.01em;}
  .loc-head,.loc-info{display:flex;align-items:center;justify-content:space-between}
- .loc-head{font-size:16px;font-weight:500;line-height:20px}
+ .loc-head{font-size:14px;font-weight:500;line-height:20px}
  .loc-head span,.loc-stage,.loc-region{font-size:13px;font-weight:400;color:var(--muted)}
  .loc-track{position:relative;width:100%;height:166px;touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
  .loc-track:focus-visible{outline:2px solid currentColor;outline-offset:0px;border-radius:12px}
  .loc-track canvas{position:absolute;left:0;top:20px;width:100%;height:152px;pointer-events:none}
- .loc-label{position:absolute;top:0;width:76px;margin-left:-38px;text-align:center;font-size:18px;line-height:20px;letter-spacing:-0.02em;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .loc-label{position:absolute;top:0;width:76px;margin-left:-38px;text-align:center;font-size:16px;line-height:20px;letter-spacing:-0.01em;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  .loc-axis{position:absolute;bottom:2px;left:38px;right:38px;height:12px;display:flex;align-items:center;pointer-events:none}
  .loc-axis:before{content:"";position:absolute;left:0;right:0;height:1px;background:currentColor;opacity:.16}
  .loc-axis span{position:absolute;font-size:12px;color:var(--muted)}
@@ -687,7 +687,7 @@ export default function Locus({
  .loc-axis i{position:absolute;top:1px;margin-left:-5px;width:10px;height:10px;border-radius:50%;background:light-dark(#79797a,#a4a4a4);transform:scale(.8);transform-origin:center;will-change:transform;transition:transform 160ms cubic-bezier(.22,1,.36,1),background-color 160ms ease-out}
  .loc-axis i[data-active=true]{transform:scale(1);background:var(--accent)}
  @media(prefers-reduced-motion:reduce){.loc-axis i{transition:none}}
- .loc-info{margin-top:12px;height:38px;font-weight:500;}
+ .loc-info{margin-top:12px;height:38px;font-size:13px;font-weight:500;}
  .loc-stage{margin-left:8px;font-style:italic}
  .loc-region{font-variant-numeric:tabular-nums;letter-spacing:0;line-height:18px;display:block;margin-top:2px}
  .loc-copy{border:none;background:color-mix(in srgb,currentColor 7%,transparent);width:34px;height:34px;display:grid;place-items:center;border-radius:50%;color:inherit;cursor:pointer;padding:0}

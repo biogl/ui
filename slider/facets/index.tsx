@@ -211,8 +211,8 @@ export default function Facets({
 .fct{width:100%;height:100%;display:grid;place-items:center;container-type:size;font:500 13px/20px Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
 .fct figure{margin:0;width:min(312px,90cqw,calc((100cqh - 108px)*1.6));user-select:none;-webkit-user-select:none}
 .fct figcaption{display:flex;align-items:center;justify-content:space-between;margin:0 0 11px 1px}
-.fct-title{font-size:16px}
-.fct-sub{font-style:italic;opacity:.67}
+.fct-title{font-size:14px;letter-spacing:-.01em}
+.fct-sub{font-weight:400;font-style:italic;opacity:.67}
 .fct button{display:grid;place-items:center;flex:none;border:0;padding:0;width:32px;height:32px;border-radius:50%;color:inherit;background:light-dark(#e4e4e5,#303031);cursor:pointer;transition:background .15s}
 @media(hover:hover){.fct button:hover{background:light-dark(#dadadb,#424244)}}
 .fct button:focus-visible,.fct-slide:has(:focus-visible){outline:2px solid currentColor;outline-offset:4px;border-radius:16px}

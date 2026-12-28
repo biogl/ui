@@ -65,9 +65,9 @@ const css = `
 .spl-view:hover svg{scale:1.012}
 .spl-view:active svg{scale:1}
 @media(prefers-reduced-motion:reduce){.spl-view svg{transition:none;scale:1!important}}
-.spl-read{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:baseline;padding:16px 2px 8px;line-height:24px;font-weight:500;}
-@container (max-width:260px){.spl-read{font-size:14px;padding-top:8px;gap:0 6px}}
-.spl-read span{white-space:nowrap;font-variant-numeric:tabular-nums;font-size:14px;font-weight:400;letter-spacing:0;color:color-mix(in srgb,var(--ink) 80%,transparent)}
+.spl-read{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:baseline;padding:16px 2px 8px;line-height:24px;font-size:14px;font-weight:500;letter-spacing:-0.01em;}
+@container (max-width:260px){.spl-read{padding-top:8px;gap:0 6px}}
+.spl-read span{white-space:nowrap;font-variant-numeric:tabular-nums;font-size:13px;font-weight:400;letter-spacing:0;color:color-mix(in srgb,var(--ink) 80%,transparent)}
 `;
 type Point = [number, number];
 function neck(
@@ -258,7 +258,7 @@ function Ribbon({
     <svg
       viewBox="0 0 320 178"
       aria-hidden="true"
-      fontSize="14"
+      fontSize="13"
       textAnchor="middle"
       fontWeight="500"
     >

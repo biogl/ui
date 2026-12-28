@@ -251,7 +251,7 @@ export default function Counterflow({
     <div className="cfl-root">
       <style>{`
 .cfl-root{width:100%;height:100%;display:grid;place-items:center}
-.cfl-tool{width:min(278px,90%);--paper:light-dark(#fff,#262626);--ink:light-dark(#181819,#fff);--dim:color-mix(in srgb,var(--ink) 60%,transparent);color:var(--ink);font:500 14px/20px Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-0.02em;-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none}
+.cfl-tool{width:min(278px,90%);--paper:light-dark(#fff,#262626);--ink:light-dark(#181819,#fff);--dim:color-mix(in srgb,var(--ink) 60%,transparent);color:var(--ink);font:500 14px/20px Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-0.01em;-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none}
 .cfl-head{display:flex;align-items:center;justify-content:space-between}
 .cfl-modes{position:relative;display:flex;padding:2px;background:color-mix(in srgb,currentColor 6%,transparent);border-radius:18px}
 .cfl-modes button{appearance:none;position:relative;border:0;color:var(--dim);line-height:18px;font-family:inherit;font-weight:400;font-size:13px;letter-spacing:-0.02em;cursor:pointer;background:none;padding:0;width:72px;height:28px;border-radius:16px}
