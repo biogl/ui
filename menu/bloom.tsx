@@ -865,6 +865,8 @@ const CSS = `
 
 .blm .blm-button{touch-action:none;z-index:2;left:0;top:-22px;height:44px;transform:translateX(-50%);display:grid;place-items:center;overflow:hidden;background:linear-gradient(#30312f,#20211f);box-shadow:inset 0 1px 1px #ffffff24,inset 0 -1px 1px #0005;color:#fff;font-size:15px;white-space:nowrap;transition:width var(--settle)}
 .blm-word{display:flex;align-items:center;gap:8px;pointer-events:none;animation:blm-word calc(4*var(--beat)) var(--ease)}
+/* the icon is lighter than the word: centered by measure, the pair looks pushed to the right */
+.blm-word:has(>svg){padding-right:4px}
 .blm-plus{transform-origin:8px 8px;transition:transform var(--settle)}
 .blm-plant[data-open=true] .blm-plus{transform:rotate(45deg)}
 @keyframes blm-word{from{opacity:.78;transform:translateY(2px)}}
