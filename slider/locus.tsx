@@ -672,7 +672,7 @@ export default function Locus({
     <div className="loc-root">
       <style>{`
  .loc-root{width:100%;height:100%;display:grid;place-items:center;container-type:size;font-family:Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
- .loc-card{--muted:color-mix(in srgb,currentColor 63%,transparent);width:min(344px,96cqw);box-sizing:border-box;border-radius:20px;padding:16px;background:light-dark(#fff,#262626);color:light-dark(#17181a,#fff);font-size:14px;line-height:18px;letter-spacing:-0.01em;}
+ .loc-panel{--muted:color-mix(in srgb,currentColor 63%,transparent);width:min(312px,92cqw);color:light-dark(#17181a,#fff);font-size:14px;line-height:18px;letter-spacing:-0.01em;}
  .loc-head,.loc-info{display:flex;align-items:center;justify-content:space-between}
  .loc-head{font-size:16px;font-weight:500;line-height:20px}
  .loc-head span,.loc-stage,.loc-region{font-size:13px;font-weight:400;color:var(--muted)}
@@ -695,12 +695,11 @@ export default function Locus({
  .loc-copy:active{scale:.96}.loc-copy:focus-visible{outline:2px solid currentColor;outline-offset:2px}
  .loc-info input{background:transparent;color:inherit;border:0;padding:0;font:inherit;width:100%}
  @container (max-height: 284px) {
- .loc-card{padding:9px 16px}
  .loc-info{margin-top:5px}
  }
  .loc-label svg{display:block;margin:4px auto 0}
  `}</style>
-      <div className="loc-card" style={{ "--accent": tint } as CSSProperties}>
+      <div className="loc-panel" style={{ "--accent": tint } as CSSProperties}>
         <div className="loc-head">
           {species}
           <span>{`${arm} (Mb), ${assembly}`}</span>
