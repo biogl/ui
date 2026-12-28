@@ -212,7 +212,7 @@ export default function Facets({
 .fct figure{margin:0;width:min(312px,90cqw,calc((100cqh - 108px)*1.6));user-select:none;-webkit-user-select:none}
 .fct figcaption{display:flex;align-items:center;justify-content:space-between;margin:0 0 11px 1px}
 .fct-title{font-size:16px}
-.fct-sub{opacity:.67}
+.fct-sub{font-style:italic;opacity:.67}
 .fct button{display:grid;place-items:center;flex:none;border:0;padding:0;width:32px;height:32px;border-radius:50%;color:inherit;background:light-dark(#e4e4e5,#303031);cursor:pointer;transition:background .15s}
 @media(hover:hover){.fct button:hover{background:light-dark(#dadadb,#424244)}}
 .fct button:focus-visible,.fct-slide:has(:focus-visible){outline:2px solid currentColor;outline-offset:4px;border-radius:16px}
@@ -226,6 +226,7 @@ export default function Facets({
 .fct-scale span[data-on=true]{color:inherit}
 .fct-scale i{position:absolute;inset:0 auto 0 0;background:light-dark(#e4e4e5,#353536);border-radius:12px;transition:transform .16s cubic-bezier(.22,.75,.22,1)}
 @container(max-height:300px) or (max-width:300px){.fct-scale{font-size:12px}}
+@container(max-height:300px){.fct figure{width:min(224px,90cqw,calc((100cqh - 116px)*1.6))}.fct figcaption{margin-bottom:8px}.fct-scale{margin-top:8px;line-height:28px}}
 @media(prefers-reduced-motion:reduce){.fct *{transition:none!important}}
 `}</style>
       <figure>
