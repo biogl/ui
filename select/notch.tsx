@@ -312,7 +312,7 @@ export default function Notch({
     <div className="ntc-root">
       <style>{`
 .ntc-root{display:grid;place-items:center;width:100%;height:100%}
-.ntc-tool{width:min(300px,94%);font:500 14px/20px Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-0.025em;-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none}
+.ntc-tool{width:min(300px,94%);font:500 14px/20px Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-0.01em;-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none}
 .ntc-field{width:100%;display:block;touch-action:pan-y;cursor:crosshair;overflow:visible;--body:light-dark(#d4d4d2,#363636);--quiet:light-dark(#e5e5e3,#222);--core:light-dark(#828280,#797979)}
 .ntc-cell{fill:var(--body);transition:fill var(--time)}
 .ntc-ring{fill:none;pointer-events:none}
@@ -332,7 +332,7 @@ export default function Notch({
 .ntc-off.ntc-hot .ntc-nucleus{opacity:.7;fill:var(--tint)}
 .ntc-on .ntc-nucleus{fill:#fff5e3}
 .ntc-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding:0 4px;font-variant-numeric:tabular-nums}
-.ntc-bottom button{font:inherit;letter-spacing:-0.025em;color:inherit;background:none;border:none;padding:4px 0 4px 12px;opacity:.6;cursor:pointer}
+.ntc-bottom button{font:inherit;font-size:13px;letter-spacing:-0.01em;color:inherit;background:none;border:none;padding:4px 0 4px 12px;opacity:.6;cursor:pointer}
  `}</style>
       <div
         className="ntc-tool"

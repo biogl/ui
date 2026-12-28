@@ -485,7 +485,7 @@ const css = `
 .arm-host{width:100%;height:100%;display:grid;place-items:center;container-type:size;font:500 14px/18px Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none}
 .arm-panel{width:min(312px,92cqw);--ink:light-dark(#17181a,#fff);--mid:light-dark(#68696c,#aaa);color:var(--ink);font-variant-numeric:tabular-nums}
 .arm-head,.arm-foot{display:flex;align-items:center;justify-content:space-between}
-.arm-head{font-size:16px;letter-spacing:-.01em}
+.arm-head{font-size:14px;letter-spacing:-.01em}
 .arm-nav{display:flex;align-items:center;justify-content:space-between;font-size:13px;border-radius:20px;background:color-mix(in srgb,currentColor 6%,transparent);font-variant-numeric:tabular-nums}
 .arm-nav button{background:none;color:inherit;cursor:pointer;width:30px;height:30px;display:grid;place-items:center;padding:0;border:none;border-radius:50%;touch-action:manipulation}
 .arm-nav button[aria-disabled=true]{opacity:.35;cursor:default}
@@ -499,14 +499,14 @@ const css = `
 .arm-lit[data-on=true]{opacity:1}
 .arm-bar{fill:color-mix(in srgb,var(--ink) 46%,transparent);transition:fill 135ms ease}
 .arm-bar[data-on=true]{fill:var(--color)}
-.arm-node{position:absolute;transform:translateY(-50%);white-space:nowrap;line-height:1;font-size:clamp(10.5px,4.05cqw,13px);color:var(--mid);cursor:pointer;letter-spacing:-.01em}
+.arm-node{position:absolute;transform:translateY(-50%);white-space:nowrap;line-height:1;font-size:clamp(10.5px,4.05cqw,12px);color:var(--mid);cursor:pointer;letter-spacing:-.01em}
 .arm-node[data-right=false]{text-align:right}
 .arm-node[data-on=true]{color:var(--ink)}
 .arm-node[data-main=true]{color:light-dark(oklch(from var(--color) min(l,.52) min(c,.16) h),var(--color))}
 .arm-node small{position:absolute;top:100%;left:0;font-size:clamp(9px,3.55cqw,11px);font-weight:400;color:var(--mid);margin-top:1px}
 .arm-node[data-right=false] small{left:auto;right:calc(100% + 1.2cqw);top:50%;transform:translateY(-50%);margin-top:0}
 .arm-foot{font-size:13px;line-height:16px}
-.arm-foot span{display:block;color:var(--mid);font-size:12px;font-weight:400}
+.arm-foot span{display:block;color:var(--mid);font-size:13px;font-weight:400}
 .arm-foot .arm-nav{width:128px}
 .arm-foot .arm-nav span{font-size:13px;color:var(--ink);font-weight:500}
 @container(max-height:322px){.arm-chart{margin:2px auto;max-width:calc((100cqh - 104px) * 1.418)}}
