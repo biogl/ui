@@ -40,7 +40,7 @@ type Link = {
   name: string;
   /** Shown when it is read, if the name alone is too short. */
   label?: string;
-  /** Short names: three characters fit when there are twelve ribbons. */
+  /** Short names: two characters fit when there are twelve ribbons. */
   top: string;
   bottom: string;
   color?: string;
