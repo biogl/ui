@@ -483,7 +483,7 @@ export default function Arcmap({
 
 const css = `
 .arm-host{width:100%;height:100%;display:grid;place-items:center;container-type:size;font:500 14px/18px Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none}
-.arm-panel{width:min(344px,97cqw);padding:16px;box-sizing:border-box;border-radius:20px;--paper:light-dark(#fff,#262626);--ink:light-dark(#17181a,#fff);--mid:light-dark(#68696c,#aaa);background:var(--paper);color:var(--ink);font-variant-numeric:tabular-nums}
+.arm-panel{width:min(312px,92cqw);--ink:light-dark(#17181a,#fff);--mid:light-dark(#68696c,#aaa);color:var(--ink);font-variant-numeric:tabular-nums}
 .arm-head,.arm-foot{display:flex;align-items:center;justify-content:space-between}
 .arm-head{font-size:16px;letter-spacing:-.01em}
 .arm-nav{display:flex;align-items:center;justify-content:space-between;font-size:13px;border-radius:20px;background:color-mix(in srgb,currentColor 6%,transparent);font-variant-numeric:tabular-nums}
@@ -492,23 +492,23 @@ const css = `
 .arm-nav button:not([aria-disabled=true]):hover{background:color-mix(in srgb,currentColor 8%,transparent)}
 .arm-host :focus-visible{outline:2px solid currentColor;outline-offset:1px}
 .arm-limit{min-width:151px}
-.arm-chart{position:relative;margin:8px auto;width:100%;max-width:calc((100cqh - 118px) * 1.418);aspect-ratio:312/220;container-type:inline-size;touch-action:pan-y;border-radius:8px}
+.arm-chart{position:relative;margin:8px auto;width:100%;max-width:calc((100cqh - 86px) * 1.418);aspect-ratio:312/220;container-type:inline-size;touch-action:pan-y;border-radius:8px}
 .arm-map{display:block;width:100%;height:100%;overflow:visible}
 .arm-link{stroke:color-mix(in srgb,currentColor 10%,transparent)}
 .arm-lit{stroke:var(--color);opacity:0;transition:opacity 135ms ease}
 .arm-lit[data-on=true]{opacity:1}
-.arm-bar{fill:color-mix(in srgb,var(--ink) 46%,var(--paper));transition:fill 135ms ease}
+.arm-bar{fill:color-mix(in srgb,var(--ink) 46%,transparent);transition:fill 135ms ease}
 .arm-bar[data-on=true]{fill:var(--color)}
 .arm-node{position:absolute;transform:translateY(-50%);white-space:nowrap;line-height:1;font-size:clamp(10.5px,4.05cqw,13px);color:var(--mid);cursor:pointer;letter-spacing:-.01em}
 .arm-node[data-right=false]{text-align:right}
 .arm-node[data-on=true]{color:var(--ink)}
-.arm-node[data-main=true]{color:light-dark(#b43f15,var(--color))}
+.arm-node[data-main=true]{color:light-dark(oklch(from var(--color) min(l,.52) min(c,.16) h),var(--color))}
 .arm-node small{position:absolute;top:100%;left:0;font-size:clamp(9px,3.55cqw,11px);font-weight:400;color:var(--mid);margin-top:1px}
 .arm-node[data-right=false] small{left:auto;right:calc(100% + 1.2cqw);top:50%;transform:translateY(-50%);margin-top:0}
 .arm-foot{font-size:13px;line-height:16px}
 .arm-foot span{display:block;color:var(--mid);font-size:12px;font-weight:400}
 .arm-foot .arm-nav{width:128px}
 .arm-foot .arm-nav span{font-size:13px;color:var(--ink);font-weight:500}
-@container(max-height:322px){.arm-panel{padding:8px 13px}.arm-chart{margin:2px auto;max-width:calc((100cqh - 104px) * 1.418)}}
+@container(max-height:322px){.arm-chart{margin:2px auto;max-width:calc((100cqh - 104px) * 1.418)}}
 @media(prefers-reduced-motion:reduce){.arm-host *{transition:none!important}}
 `;
