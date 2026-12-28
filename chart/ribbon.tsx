@@ -259,7 +259,7 @@ export default function Ribbon({
     <div className="rib-host">
       <style>{`
 .rib-host{display:grid;place-items:center;container-type:size;width:100%;height:100%;font:500 13px/18px Inter,"Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none;--soft:light-dark(#606164,#aaa)}
-.rib-shell{display:flex;flex-direction:column;width:min(312px,92cqw,129cqh)}
+.rib-shell{display:flex;flex-direction:column;width:min(264px,90cqw,88cqh)}
 .rib-host button{display:block;font:inherit;color:inherit;cursor:pointer;background:none;padding:0;border:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .rib-host button:focus-visible{outline:2px solid currentColor;outline-offset:3px;z-index:5}
 .rib-row{display:flex;justify-content:space-between;align-items:center;margin:0 3px;font-size:14px;letter-spacing:-.01em}
@@ -273,12 +273,12 @@ export default function Ribbon({
 .rib-host .rib-weave{width:100%;height:67.901234%}
 .rib-weave svg{pointer-events:none;position:absolute;inset:0;display:block;width:100%;height:100%}
 .rib-caps button[data-on=true] span{opacity:1}
-.rib-switch{display:flex;align-self:center;margin-top:16px;width:min(234px,100%);height:34px;border-radius:20px;align-items:center;position:relative;background:color-mix(in srgb,currentColor 6%,transparent)}
+.rib-switch{display:flex;align-self:center;margin-top:16px;width:min(218px,100%);height:34px;border-radius:20px;align-items:center;position:relative;background:color-mix(in srgb,currentColor 6%,transparent)}
 .rib-switch:before{content:"";position:absolute;inset:2px auto 2px 2px;width:calc(50% - 2px);background:light-dark(#fff,#363636);border-radius:20px;transition:transform 340ms cubic-bezier(.22,.82,.22,1)}
 .rib-switch[data-aligned=true]:before{transform:translateX(100%)}
 .rib-switch button{position:relative;width:50%;height:100%;color:var(--soft);border-radius:20px;transition:color 150ms ease}
 .rib-switch button[aria-pressed=true]{color:inherit}
-@container(max-height:285px){.rib-map{margin:7px 0;aspect-ratio:auto;height:min(47.77cqw,calc(100cqh - 113px))}.rib-switch{margin-top:10px}}
+@container(max-height:315px){.rib-map{margin:7px 0;aspect-ratio:auto;height:min(138px,46cqw,calc(100cqh - 140px))}.rib-switch{margin-top:10px}}
 @media(prefers-reduced-motion:reduce){.rib-host *,.rib-switch:before{animation:none!important;transition:none!important}}
 `}</style>
       <div className="rib-shell" onKeyDown={key}>
