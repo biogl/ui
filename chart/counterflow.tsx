@@ -251,13 +251,13 @@ export default function Counterflow({
     <div className="cfl-root">
       <style>{`
 .cfl-root{width:100%;height:100%;display:grid;place-items:center}
-.cfl-tool{width:min(310px,98%);box-sizing:border-box;padding:14px 16px;border-radius:20px;--paper:light-dark(#fff,#262626);--ink:light-dark(#181819,#fff);--dim:color-mix(in srgb,var(--ink) 60%,var(--paper));background:var(--paper);color:var(--ink);font:500 14px/20px Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-0.02em;-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none}
+.cfl-tool{width:min(278px,90%);--paper:light-dark(#fff,#262626);--ink:light-dark(#181819,#fff);--dim:color-mix(in srgb,var(--ink) 60%,transparent);color:var(--ink);font:500 14px/20px Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-0.02em;-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none}
 .cfl-head{display:flex;align-items:center;justify-content:space-between}
-.cfl-modes{position:relative;display:flex;padding:2px;background:light-dark(#f1f1f0,#191919);border-radius:18px}
+.cfl-modes{position:relative;display:flex;padding:2px;background:color-mix(in srgb,currentColor 6%,transparent);border-radius:18px}
 .cfl-modes button{appearance:none;position:relative;border:0;color:var(--dim);line-height:18px;font-family:inherit;font-weight:400;font-size:13px;letter-spacing:-0.02em;cursor:pointer;background:none;padding:0;width:72px;height:28px;border-radius:16px}
 .cfl-modes button:first-child{width:94px}
 .cfl-modes button[aria-pressed=true]{color:var(--ink)}
-.cfl-modes:before{content:"";position:absolute;inset:2px auto 2px 2px;width:94px;border-radius:16px;background:var(--paper);transition:transform 320ms cubic-bezier(.22,.85,.25,1),width 320ms cubic-bezier(.22,.85,.25,1)}
+.cfl-modes:before{content:"";position:absolute;inset:2px auto 2px 2px;width:94px;border-radius:16px;background:light-dark(#fff,#363636);transition:transform 320ms cubic-bezier(.22,.85,.25,1),width 320ms cubic-bezier(.22,.85,.25,1)}
 .cfl-modes[data-parallel=true]:before{transform:translateX(94px);width:72px}
 .cfl-values{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-top:8px}
 .cfl-values>div{min-width:88px;white-space:nowrap}
