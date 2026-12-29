@@ -29,7 +29,7 @@ export const demo = [
   ["wait", 90],
   ["up"],
   ["wait", 560],
-  ["type", "lea@example.org", 900],
+  ["type", "hello@example.org", 900],
   ["wait", 340],
   ["move", 0.765, 0.5, 310],
   ["down"],
@@ -46,7 +46,7 @@ export const params = {
 /** Stands in for your own service: it waits, sends nothing and always says yes. */
 const pretend = () => new Promise<void>((done) => setTimeout(done, 850));
 
-/** The chain tightens once the address has its ending: before, "lea@exa" would already pass. */
+/** The chain tightens once the address has its ending: before, "hello@exa" would already pass. */
 const COMPLETE = /\.[^\s.@]{2,}\s*$/;
 
 /** How long "Subscribed" stays before the button folds back, in ms. */
