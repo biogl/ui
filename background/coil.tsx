@@ -24,12 +24,12 @@ export const demo = [
   ["move", 0.4, 0.56, 500],
   ["down"],
   ["move", 0.74, 0.52, 1300],
-  ["wait", 700],
+  ["wait", 400],
   ["move", 0.22, 0.56, 1900],
-  ["wait", 700],
+  ["wait", 400],
   ["move", 0.4, 0.56, 1100],
   ["up"],
-  ["wait", 1200],
+  ["wait", 800],
 ];
 export const params = {
   tint: { color: "#2f7040" },
@@ -69,8 +69,10 @@ const VERTEX = `#version 300 es
 precision highp float;
 uniform vec4 knots[${KNOTS}];
 uniform vec4 view; // scale x, scale y, first and last column in sight
+uniform sampler2D bristles;
 out vec2 brush;
 out vec4 light; // direction, shadow, bend
+out vec3 paint; // how dry the brush runs, how much it holds, how far its rim wavers
 const float W = ${HALF_WIDTH};
 vec4 at(int i) {
   int k = i / ${GAP};
@@ -97,7 +99,12 @@ void main() {
     float gap = max(0., distance(o.xy, p) - W);
     shadow = max(shadow, above * exp(-gap * 2.6));
   }
-  brush = vec2(v, float(i) * ${STEP});
+  float s = float(i) * ${STEP}, side = sign(v) * .37;
+  // These change only along the strand: read here, they cost nothing per pixel.
+  paint.x = smoothstep(.35, .8, textureLod(bristles, vec2(.4 + v * .004, s / 29.), 0.).b);
+  paint.y = textureLod(bristles, vec2(.77, s / 38.), 0.).r;
+  paint.z = textureLod(bristles, vec2(side, s / 9.), 0.).r + .5 * textureLod(bristles, vec2(side + .2, s / 2.), 0.).g;
+  brush = vec2(v, s);
   light = vec4(cos(c.z), sin(c.z), shadow, bend * v * W);
   gl_Position = vec4(p * view.xy, -c.w / 40., 1);
 }`;
@@ -110,6 +117,7 @@ uniform float strokes;
 uniform bool edge;
 in vec2 brush;
 in vec4 light;
+in vec3 paint;
 out vec4 color;
 vec3 rgb(vec3 c) {
   vec3 m = vec3(c.x + .3963377774*c.y + .2158037573*c.z, c.x - .1055613458*c.y - .0638541728*c.z, c.x - .0894841775*c.y - 1.291485548*c.z);
@@ -119,17 +127,14 @@ vec3 rgb(vec3 c) {
 }
 void main() {
   float v = brush.x, s = brush.y;
-  float dry = smoothstep(.35, .8, texture(bristles, vec2(.4 + v * .004, s / 29.)).b);
+  float dry = paint.x, load = paint.y;
   // The rim wavers a little with the bristles, more where the brush runs dry, and stays in one piece.
-  float side = sign(v) * .37;
-  float waver = texture(bristles, vec2(side, s / 9.)).r + .5 * texture(bristles, vec2(side + .2, s / 2.)).g;
-  float rim = 1. - abs(v) - (.004 + .012 * dry) * waver;
+  float rim = 1. - abs(v) - (.004 + .012 * dry) * paint.z;
   float cover = clamp(rim / fwidth(v) + .5, 0., 1.);
   if (!edge && cover < 1.) discard;
   vec4 fine = texture(bristles, vec2(v * .5 * strokes / 512., s / 17.), .4);
   vec4 broad = texture(bristles, vec2(v * .06 + .31, s / 17.));
   float streak = (fine.r - .5) * .34 + (fine.g - .5) * .24 + (broad.g - .5) * .30;
-  float load = texture(bristles, vec2(.77, s / 38.)).r;
   float facing = dot(light.xy, vec2(.35, .94));
   float tone = .42 - .23 * facing + .15 * v - .20 * light.w + (broad.r - .5) * .4 + (load - .5) * .5;
   tone += streak * (.75 + .5 * light.z);
@@ -303,16 +308,18 @@ export default function Coil({ tint = "#2f7040", twist = 3, strokes = 360, speed
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, across, along, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
       gl.generateMipmap(gl.TEXTURE_2D);
       const sharp = gl.getExtension("EXT_texture_filter_anisotropic");
-      if (sharp) gl.texParameteri(gl.TEXTURE_2D, sharp.TEXTURE_MAX_ANISOTROPY_EXT, 16);
+      if (sharp) gl.texParameteri(gl.TEXTURE_2D, sharp.TEXTURE_MAX_ANISOTROPY_EXT, 4);
       // Neighboring quads share their corners, so each one is computed once.
-      const corners = new Uint16Array(SIGHT * ACROSS * 6);
-      for (let q = 0; q < SIGHT * ACROSS; q++) {
-        const a = q + Math.floor(q / ACROSS);
+      const corners: number[] = [];
+      const quad = (column: number, k: number) => {
+        const a = column * (ACROSS + 1) + k;
         const b = a + ACROSS + 1;
-        corners.set([a, b, a + 1, a + 1, b, b + 1], q * 6);
-      }
+        corners.push(a, b, a + 1, a + 1, b, b + 1);
+      };
+      for (let c = 0; c < SIGHT; c++) for (let k = 0; k < ACROSS; k++) quad(c, k);
+      for (let c = 0; c < SIGHT; c++) for (const k of [0, ACROSS - 1]) quad(c, k); // then the two rims alone
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
-      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, corners, gl.STATIC_DRAW);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(corners), gl.STATIC_DRAW);
       gl.enable(gl.DEPTH_TEST);
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -332,7 +339,7 @@ export default function Coil({ tint = "#2f7040", twist = 3, strokes = 360, speed
       const { clientWidth: w, clientHeight: h } = node;
       if (!w || !h || gl.isContextLost()) return;
       if (!ready()) return state.wake();
-      const density = Math.min(Math.max(2, devicePixelRatio), Math.sqrt(8e6 / (w * h)));
+      const density = Math.min(2, Math.sqrt(8e6 / (w * h)));
       const [pw, ph] = [Math.round(w * density), Math.round(h * density)];
       if (node.width !== pw || node.height !== ph) [node.width, node.height] = [pw, ph];
       gl.viewport(0, 0, pw, ph);
@@ -360,7 +367,8 @@ export default function Coil({ tint = "#2f7040", twist = 3, strokes = 360, speed
       for (const edge of [0, 1]) {
         gl.uniform1i(uniform.edge, edge);
         gl.depthMask(!edge);
-        gl.drawElements(gl.TRIANGLES, (end - first) * ACROSS * 6, gl.UNSIGNED_SHORT, 0);
+        // Only the rims have a soft edge, and an index takes two bytes.
+        gl.drawElements(gl.TRIANGLES, (end - first) * (edge ? 2 : ACROSS) * 6, gl.UNSIGNED_SHORT, edge * SIGHT * ACROSS * 6 * 2);
       }
     }
 
