@@ -10,12 +10,12 @@ permissions:
 # The lab that checks pull requests: the same ref as ship.yml, so the contract that approves a PR
 # is the one that ships it. Until lab is on npm it is checked out next to ui ("link:../lab").
 env:
-  LAB_REF: v0.5.2 # a release of lab
+  LAB_REF: v0.5.3 # a release of lab
 
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45 # the whole collection in the browsers takes more than 20
     steps:
       # Depth 2: the merge commit and its first parent, the base, to list what the PR changes.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -64,13 +64,21 @@ jobs:
       - if: github.event.action != 'edited'
         run: pnpm exec playwright install --with-deps chromium webkit
         working-directory: lab
-      # The summary lists the codes and the files, never text from the PR.
+      # Every component gets the static checks. The browsers only run the ones the PR changes, or all of
+      # them when it changes what they share: the workflows, the lab release, the dependencies.
+      # The summary and the log list the codes and the files, never text from the PR.
       - name: lab check
         if: github.event.action != 'edited'
         working-directory: ui
         run: |
-          pnpm -s lab check --all --browser --json > "$RUNNER_TEMP/check.json" || status=$?
-          jq -r '[(.errors // [])[], ((.components // [])[] | (.errors + .warnings)[])] | if length == 0 then "All checks passed." else .[] | "- \(.code) \(.file // "")" end' "$RUNNER_TEMP/check.json" >> "$GITHUB_STEP_SUMMARY"
+          # lab compares with origin/main, which this shallow checkout does not have: the PR's base takes its place.
+          git update-ref refs/remotes/origin/main HEAD^1
+          which=
+          if [ -n "$(git diff --name-only --no-renames HEAD^1 HEAD -- .github package.json pnpm-lock.yaml tsconfig.json)" ]; then which=--all; fi
+          pnpm -s lab check --all --json > "$RUNNER_TEMP/static.json" || status=$?
+          pnpm -s lab check $which --browser --json > "$RUNNER_TEMP/browser.json" || status=$?
+          jq -rs '[.[] | (.errors // [])[], ((.components // [])[] | (.errors + .warnings)[]) | "- \(.code) \(.file // "")"] | unique | if length == 0 then "All checks passed." else .[] end' "$RUNNER_TEMP/static.json" "$RUNNER_TEMP/browser.json" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "In the browsers: $(jq -r '[(.components // [])[].name] | if length == 0 then "none" else join(", ") end' "$RUNNER_TEMP/browser.json")" >> "$GITHUB_STEP_SUMMARY"
           exit ${status:-0}
       - if: github.event.action != 'edited'
         run: pnpm -s lab root

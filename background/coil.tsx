@@ -92,12 +92,18 @@ void main() {
   float bend = (at(i + 1).z - at(i - 1).z) / ${2 * STEP};
   vec2 p = c.xy + vec2(-sin(c.z), cos(c.z)) * v * W;
   float shadow = 0.;
-  for (int j = int(view.z); j < int(view.w); j += 4) {
-    if (distance(knots[j / ${GAP} - int(view.z) / ${GAP} + 3].xy, p) > W + 3.2) continue; // too far to cast any shadow
-    vec4 o = at(j);
-    float above = smoothstep(.3, .8, o.w - c.w) * smoothstep(1.2, 2.4, abs(float(j - i)) * ${STEP});
-    float gap = max(0., distance(o.xy, p) - W);
-    shadow = max(shadow, above * exp(-gap * 2.6));
+  int first = int(view.z), last = int(view.w), start = first / ${GAP};
+  for (int k = start; k * ${GAP} < last; k++) {
+    vec4 near = knots[k - start + 3];
+    vec2 away = near.xy - p;
+    // Too far, or too low, to cast any shadow.
+    if (dot(away, away) > (W + 3.2) * (W + 3.2) || near.w < c.w - .3) continue;
+    for (int j = max(first, k * ${GAP} + (first - k * ${GAP} & 3)); j < min(last, (k + 1) * ${GAP}); j += 4) {
+      vec4 o = at(j);
+      float above = smoothstep(.3, .8, o.w - c.w) * smoothstep(1.2, 2.4, abs(float(j - i)) * ${STEP});
+      float gap = max(0., distance(o.xy, p) - W);
+      shadow = max(shadow, above * exp(-gap * 2.6));
+    }
   }
   float s = float(i) * ${STEP}, side = sign(v) * .37;
   // These change only along the strand: read here, they cost nothing per pixel.
@@ -133,7 +139,7 @@ void main() {
   float cover = clamp(rim / fwidth(v) + .5, 0., 1.);
   if (!edge && cover < 1.) discard;
   vec4 fine = texture(bristles, vec2(v * .5 * strokes / 512., s / 17.), .4);
-  vec4 broad = texture(bristles, vec2(v * .06 + .31, s / 17.));
+  vec4 broad = textureLod(bristles, vec2(v * .06 + .31, s / 17.), 0.);
   float streak = (fine.r - .5) * .34 + (fine.g - .5) * .24 + (broad.g - .5) * .30;
   float facing = dot(light.xy, vec2(.35, .94));
   float tone = .42 - .23 * facing + .15 * v - .20 * light.w + (broad.r - .5) * .4 + (load - .5) * .5;
