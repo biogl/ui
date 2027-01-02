@@ -547,7 +547,7 @@ export default function Preen({ tint = "#3d669e", angle = -19, barbs = 900, stif
 
   return (
     <div className={className} style={{ width: "100%", height: "100%", ...style }}>
-      <style>{`.preen{display:block;width:100%;height:100%;touch-action:pan-y;color:light-dark(#000,#fff);transition:color 1ms}`}</style>
+      <style>{`.preen{display:block;width:100%;height:100%;touch-action:pan-y;color:light-dark(#000,#fff);transition:color 1ms!important}`}</style>
       <canvas ref={canvas} className="preen" {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })} />
     </div>
   );
