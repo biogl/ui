@@ -54,16 +54,47 @@ const PAIRS = Array.from({ length: 2 * REACH + 1 }, (_, i) => i - REACH);
 const MIDDLE = 44; // the base set at the center of the frame
 const PARTNER: Record<string, string> = { A: "T", T: "A", G: "C", C: "G" };
 
-const EM = 100; // letters are set at this size, then mapped onto the helix
-const CAP = 0.727; // height of a capital in Inter
-const MARGIN = [[4, 0], [-4, 0], [0, 4], [0, -4]];
-const FAMILY = 'Inter, "Helvetica Neue", Helvetica, Arial, sans-serif';
+const CAP = 727; // height of a capital, in the units of LETTERS
+const MARGIN = [[40, 0], [-40, 0], [0, 40], [0, -40]];
+/**
+ * The outlines of Inter, regular then bold, centered. Drawn as shapes: the browser moves small text by
+ * fractions of a pixel, so letters that glide would shiver.
+ */
+const LETTERS: Record<string, [string, string]> = {
+  A: [
+    "M-317 364L-48 -364L51 -364L317 364L223 364L70 -75Q55 -118 37 -174Q18 -230 -11 -321L14 -321Q-14 -230 -33 -174Q-52 -118 -68 -75L-225 364ZM-178 159L-178 81L178 81L178 159Z",
+    "M-352 364L-97 -364L97 -364L352 364L186 364L71 9Q50 -60 28 -134Q6 -208 -20 -302L21 -302Q-5 -208 -28 -134Q-50 -60 -72 9L-190 364ZM-190 205L-190 85L190 85L190 205Z",
+  ],
+  T: [
+    "M-281 -286L-281 -364L281 -364L281 -286L45 -286L45 364L-43 364L-43 -286Z",
+    "M-296 -235L-296 -364L296 -364L296 -235L75 -235L75 364L-75 364L-75 -235Z",
+  ],
+  G: [
+    "M11 375Q-85 375 -160 327Q-235 279 -278 194Q-321 110 -321 0Q-321 -110 -278 -195Q-236 -280 -160 -328Q-85 -376 11 -376Q70 -376 120 -358Q171 -340 211 -307Q251 -274 278 -229Q305 -183 314 -129L225 -129Q217 -165 198 -196Q178 -226 150 -248Q122 -270 87 -282Q52 -294 11 -294Q-61 -294 -116 -256Q-172 -219 -202 -153Q-233 -87 -233 0Q-233 87 -202 153Q-172 218 -116 256Q-61 293 11 293Q73 293 122 266Q172 238 202 190Q232 141 232 76L260 78L41 78L41 0L319 0L319 78Q319 163 278 230Q237 298 168 336Q98 375 11 375Z",
+    "M9 375Q-94 375 -172 328Q-250 281 -294 197Q-337 112 -337 0Q-337 -116 -292 -201Q-247 -285 -169 -330Q-91 -376 7 -376Q69 -376 124 -357Q179 -339 222 -305Q265 -271 292 -224Q320 -178 326 -120L174 -120Q168 -148 154 -171Q140 -193 119 -210Q98 -226 71 -234Q44 -243 11 -243Q-50 -243 -94 -213Q-139 -184 -162 -129Q-186 -75 -186 0Q-186 75 -162 129Q-138 183 -94 213Q-49 243 13 243Q64 243 102 223Q141 204 163 169Q184 134 184 88L220 91L26 91L26 -23L331 -23L331 70Q331 160 290 229Q249 298 176 336Q103 375 9 375Z",
+  ],
+  C: [
+    "M19 375Q-81 375 -157 327Q-233 279 -275 194Q-317 110 -317 0Q-317 -110 -275 -195Q-233 -280 -157 -328Q-81 -376 19 -376Q77 -376 127 -359Q177 -342 216 -309Q256 -277 283 -231Q309 -186 319 -129L229 -129Q221 -168 202 -199Q182 -230 155 -251Q128 -272 93 -283Q59 -294 19 -294Q-57 -294 -113 -256Q-169 -219 -199 -153Q-229 -87 -229 0Q-229 87 -199 153Q-169 218 -113 256Q-57 293 19 293Q59 293 93 282Q127 272 155 251Q182 230 201 199Q221 169 230 129L319 129Q309 186 283 231Q256 277 216 309Q177 341 127 358Q77 375 19 375Z",
+    "M13 375Q-86 375 -165 330Q-243 284 -287 200Q-332 116 -332 0Q-332 -116 -288 -201Q-243 -285 -165 -330Q-86 -376 13 -376Q77 -376 132 -357Q187 -338 229 -303Q271 -267 298 -218Q325 -169 334 -108L182 -108Q176 -140 161 -165Q146 -190 125 -208Q103 -225 76 -234Q48 -243 16 -243Q-46 -243 -90 -213Q-134 -183 -158 -129Q-181 -74 -181 0Q-181 74 -158 129Q-134 183 -90 213Q-46 243 16 243Q48 243 75 234Q103 225 124 207Q146 190 160 165Q175 140 182 108L334 108Q325 169 298 218Q271 267 229 302Q186 338 132 356Q77 375 13 375Z",
+  ],
+};
 
 const clamp = (v: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const smooth = (v: number) => clamp(v) ** 2 * (3 - 2 * clamp(v));
 /** The base at any place of a sequence that repeats. */
 const baseAt = (bases: string, i: number) => bases.at(i % bases.length)!;
+
+/** A letter at any weight between the two outlines, with the margin that a front letter clears around itself. */
+function shape(base: string, weight: number) {
+  const [regular, bold] = LETTERS[base];
+  const ends = bold.match(/-?\d+/g)!;
+  let k = 0;
+  const letter = new Path2D(regular.replace(/-?\d+/g, (v) => mix(+v, +ends[k++], (weight - 400) / 300).toFixed(1)));
+  const margin = new Path2D();
+  for (const [e, f] of MARGIN) margin.addPath(letter, { e, f });
+  return { letter, margin };
+}
 
 /** Temperature at which each base opens: lower among A and T, and shared with its neighbors. */
 function thresholds(bases: string) {
@@ -125,6 +156,7 @@ export default function Melt({
     const pace = new Float32Array(PAIRS.length);
     const upright = new Float32Array(PAIRS.length); // the angle each pair unwinds to
     const along = new Float32Array(PAIRS.length); // its place on the axis
+    const shapes = new Map<string, ReturnType<typeof shape>>();
     let [frame, last, turn, time, seen] = [0, 0, 0.5, 0, true];
 
     const zoom = () => 4.8 * state.size * (Math.sqrt(node.clientWidth * node.clientHeight) / 290) ** 0.75;
@@ -192,7 +224,6 @@ export default function Melt({
       if (node.width !== pw || node.height !== ph) [node.width, node.height] = [pw, ph];
       ink.setTransform(1, 0, 0, 1, 0, 0);
       ink.clearRect(0, 0, pw, ph);
-      ink.textAlign = "center";
       const cold = getComputedStyle(node).color;
       const ghost = parseInt(cold.slice(4)) > 128 ? 0.24 : 0.2; // "rgb(255, 255, 255)" on a dark ground
       const scale = zoom() * density;
@@ -228,8 +259,8 @@ export default function Melt({
           const roll = partner ? Math.PI * (1 - faced) - lean : lean;
           const facing = [Math.cos(roll), Math.sin(roll), -Math.sin(roll), Math.cos(roll)];
           const [ax, ay, bx, by] = closed.map((v, k) => mix(v, facing[k], faced));
-          const wide = (mix(7.6, 7.9, faced) / CAP / EM) * 0.8 * near * scale;
-          const tall = (mix(8.6, 8.8, faced) / CAP / EM) * near * scale;
+          const wide = (mix(7.6, 7.9, faced) / CAP) * 0.8 * near * scale;
+          const tall = (mix(8.6, 8.8, faced) / CAP) * near * scale;
 
           // Screen axes: x to the right and y down, turned by the slope.
           const place = (px: number, py: number) => [px * cos + py * sin, px * sin - py * cos];
@@ -252,22 +283,21 @@ export default function Melt({
         if (shown < 0.02) continue;
         const front = smooth((z + 1.1) / 1.8);
         const tone = smooth(loose * 1.4);
-        // Few weights: each one is another font to the browser, and past about twenty a frame costs ten times more.
-        const weight = Math.max(400, Math.round(mix(mix(200, 700, front), 560, tone) / 25) * 25);
-        ink.font = `${weight} ${EM}px ${FAMILY}`;
+        const weight = Math.max(400, Math.round(mix(mix(200, 700, front), 560, tone) / 10) * 10);
+        const key = base + weight;
+        if (!shapes.has(key)) shapes.set(key, shape(base, weight));
+        const { letter, margin } = shapes.get(key)!;
         ink.setTransform(at[0], at[1], at[2], at[3], at[4], at[5]);
-        const drop = (CAP * EM) / 2;
         const cleared = smooth(shown * 2 - 1);
         if (front > 0.5 && cleared) {
-          // Front letters clear a thin margin around themselves. Four shifted fills cost far less than a stroke.
           ink.globalAlpha = cleared;
           ink.globalCompositeOperation = "destination-out";
-          for (const [dx, dy] of MARGIN) ink.fillText(base, dx, drop + dy);
+          ink.fill(margin);
           ink.globalCompositeOperation = "source-over";
         }
         ink.fillStyle = tone ? `color-mix(in srgb, ${state.tint} ${tone * 100}%, ${cold})` : cold;
         ink.globalAlpha = mix(mix(ghost, 1, front), 1, tone) * shown;
-        ink.fillText(base, 0, drop);
+        ink.fill(letter);
       }
     }
 
@@ -307,7 +337,6 @@ export default function Melt({
     const wake = () => state.wake();
     node.addEventListener("transitionend", wake);
     calm.addEventListener("change", wake);
-    document.fonts.load(`700 ${EM}px ${FAMILY}`).then(wake, wake); // the page may still be fetching it
     return () => {
       cancelAnimationFrame(frame);
       state.wake = () => {};
@@ -346,7 +375,7 @@ export default function Melt({
     <div className="mlt">
       <style>{`
 .mlt{position:relative;width:100%;height:100%;overflow:hidden}
-.mlt canvas{display:block;width:100%;height:100%;color:light-dark(#17181a,#fff);transition:color 1ms;touch-action:pan-y;user-select:none;-webkit-user-select:none;outline:none;-webkit-tap-highlight-color:transparent}
+.mlt canvas{display:block;width:100%;height:100%;color:light-dark(#17181a,#fff);transition:color 1ms!important;touch-action:pan-y;user-select:none;-webkit-user-select:none;outline:none;-webkit-tap-highlight-color:transparent}
 .mlt canvas:focus-visible{outline:2px solid light-dark(#2231dd,#8c9bff);outline-offset:-4px}
 .mlt p{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
 `}</style>
