@@ -688,7 +688,7 @@ export default function Culture({
   speed = 1,
   width = 300,
   font = 'Inter, "Helvetica Neue", Helvetica, Arial, sans-serif',
-  weight = 800,
+  weight = 700,
   onChange,
 }: Props) {
   const host = useRef<HTMLDivElement>(null);
