@@ -442,7 +442,7 @@ export default function Bind({
 .bnd-stage>div[data-disabled]{opacity:.4}
 .bnd-stage>div:not([data-hand]):has(button:focus-visible){outline:2px solid light-dark(#2231dd,#8c9bff);outline-offset:3px}
 .bnd-stage>div::before{content:"";position:absolute;inset:0 var(--track,0px);border-radius:99px;background:light-dark(#e6e5e2,#212120)}
-.bnd-stage canvas{position:absolute;inset:0;width:100%;height:100%;color:light-dark(#000,#fff);transition:color 1ms;pointer-events:none}
+.bnd-stage canvas{position:absolute;inset:0;width:100%;height:100%;color:light-dark(#000,#fff);transition:color 1ms!important;pointer-events:none}
 .bnd-stage span{position:absolute;inset:0;pointer-events:none;overflow:hidden;text-overflow:ellipsis}
 .bnd-stage .bnd-label{padding:0 74px;opacity:var(--label,1)}
 .bnd-stage .bnd-pending{right:auto;translate:calc(var(--back,4px)/2 + 2px - 50%);max-width:calc(var(--back) - 24px);opacity:var(--bound,0)}
