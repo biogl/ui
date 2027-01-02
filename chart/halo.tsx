@@ -574,7 +574,7 @@ export default function Halo({
       <style>{`
 .hlo-stage{position:relative;width:100%;height:100%;--ink:light-dark(#17181a,#fff);--slab:light-dark(#fff,#262626);font:400 13px/16px Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none}
 .hlo-lawn{position:absolute;inset:0;overflow:hidden}
-.hlo-lawn canvas{position:absolute;left:50%;top:50%;translate:-50% -50%;color:light-dark(#000,#fff);transition:color 1ms;pointer-events:none}
+.hlo-lawn canvas{position:absolute;left:50%;top:50%;translate:-50% -50%;color:light-dark(#000,#fff);transition:color 1ms!important;pointer-events:none}
 .hlo-lawn [data-disk]{position:absolute;isolation:isolate;left:50%;top:50%;width:0;height:0}
 .hlo-lawn button{appearance:none;position:absolute;left:-${DISK}px;top:-${DISK}px;width:${2 * DISK}px;height:${2 * DISK}px;margin:0;padding:0;border:0;border-radius:50%;background:light-dark(#2c2a28,#efe9dc);color:light-dark(#f4f1ea,#211f1d);font:500 11px/${2 * DISK}px Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;text-align:center;cursor:grab;touch-action:none;outline:none;-webkit-tap-highlight-color:transparent}
 .hlo-lawn button::before{content:"";position:absolute;z-index:-1;inset:-1.5px;border-radius:50%;background:light-dark(#f4f1ea,#211f1d)}
